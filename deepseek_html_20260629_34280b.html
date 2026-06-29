@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Голос народа — прототип</title>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* --- Глобальные стили (имитация мобильного приложения) --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* Телефонная рамка */
+        .phone-mockup {
+            max-width: 420px;
+            width: 100%;
+            background: #ffffff;
+            border-radius: 40px;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.15), 0 0 0 10px #e8ecf0;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Статус-бар (имитация) */
+        .status-bar {
+            padding: 12px 20px 6px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 600;
+            color: #1c1e26;
+            background: #fff;
+            border-bottom: 1px solid #f0f2f5;
+        }
+
+        /* Шапка приложения */
+        .app-header {
+            padding: 8px 20px 16px;
+            background: #fff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #f0f2f5;
+        }
+
+        .app-header .logo {
+            font-size: 20px;
+            font-weight: 700;
+            color: #00b4b3; /* Бирюзовый цвет партии */
+            letter-spacing: -0.5px;
+        }
+        .app-header .logo i {
+            margin-right: 6px;
+        }
+        .app-header .actions i {
+            font-size: 22px;
+            color: #1c1e26;
+            margin-left: 16px;
+            opacity: 0.7;
+            cursor: pointer;
+        }
+
+        /* Основной контент */
+        .main-content {
+            padding: 16px 20px 100px;
+            background: #f8f9fc;
+            min-height: 600px;
+        }
+
+        /* --- Компоненты --- */
+
+        /* Табы навигации */
+        .tabs {
+            display: flex;
+            background: #fff;
+            border-radius: 16px;
+            padding: 4px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 10px 0;
+            border: none;
+            background: transparent;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 14px;
+            color: #6b7280;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .tab-btn.active {
+            background: #00b4b3;
+            color: #fff;
+            box-shadow: 0 4px 8px rgba(0, 180, 179, 0.25);
+        }
+        .tab-btn i {
+            margin-right: 6px;
+        }
+
+        /* Карточка проблемы (в ленте) */
+        .issue-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 14px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            border-left: 4px solid #00b4b3;
+            transition: 0.2s;
+            cursor: pointer;
+        }
+        .issue-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        .issue-card .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 6px;
+        }
+        .issue-card .title {
+            font-weight: 600;
+            font-size: 16px;
+            color: #1c1e26;
+        }
+        .issue-card .badge {
+            font-size: 12px;
+            background: #eef2f6;
+            padding: 4px 10px;
+            border-radius: 20px;
+            color: #4b5563;
+            font-weight: 500;
+        }
+        .issue-card .desc {
+            font-size: 14px;
+            color: #4b5563;
+            margin: 6px 0 10px;
+            line-height: 1.4;
+        }
+        .issue-card .meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            color: #6b7280;
+            border-top: 1px solid #f0f2f5;
+            padding-top: 10px;
+        }
+        .issue-card .meta .votes {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+            color: #00b4b3;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 20px;
+            transition: 0.2s;
+        }
+        .issue-card .meta .votes:hover {
+            background: #f0fdfd;
+        }
+        .issue-card .meta .votes i {
+            transition: 0.2s;
+        }
+        .issue-card .meta .votes.voted i {
+            color: #00b4b3;
+        }
+        .issue-card .meta .votes.voted {
+            background: #e6f7f7;
+        }
+        .issue-card .status {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .status.in-progress { background: #fef3c7; color: #b45309; }
+        .status.done { background: #d1fae5; color: #065f46; }
+        .status.new { background: #e0f2fe; color: #0369a1; }
+        .status.rejected { background: #fee2e2; color: #991b1b; }
+
+        /* Форма нового наказа */
+        .form-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            margin-bottom: 20px;
+        }
+        .form-card h3 {
+            font-size: 18px;
+            margin-bottom: 12px;
+            color: #1c1e26;
+        }
+        .form-group {
+            margin-bottom: 14px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: #374151;
+            margin-bottom: 4px;
+        }
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #d1d5db;
+            border-radius: 12px;
+            font-size: 14px;
+            background: #f9fafb;
+            transition: 0.2s;
+        }
+        .form-group input:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #00b4b3;
+            box-shadow: 0 0 0 3px rgba(0, 180, 179, 0.15);
+        }
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        .btn-submit {
+            width: 100%;
+            padding: 14px;
+            background: #00b4b3;
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-submit:hover {
+            background: #009b9a;
+            box-shadow: 0 4px 12px rgba(0, 180, 179, 0.3);
+            transform: translateY(-1px);
+        }
+        .btn-submit:active {
+            transform: scale(0.98);
+        }
+
+        /* Рейтинг депутатов */
+        .deputy-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #fff;
+            padding: 14px 16px;
+            border-radius: 14px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            transition: 0.2s;
+        }
+        .deputy-item:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        .deputy-item .info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .deputy-item .avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: #00b4b3;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 18px;
+        }
+        .deputy-item .name {
+            font-weight: 600;
+            color: #1c1e26;
+        }
+        .deputy-item .rating {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            color: #00b4b3;
+        }
+        .deputy-item .rating i {
+            color: #fbbf24;
+        }
+
+        /* Личный кабинет */
+        .profile-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .profile-card .big-avatar {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            background: #00b4b3;
+            color: #fff;
+            font-size: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+        }
+        .profile-card h4 {
+            font-size: 18px;
+        }
+        .profile-card p {
+            color: #6b7280;
+            font-size: 14px;
+        }
+        .history-item {
+            background: #fff;
+            padding: 14px 16px;
+            border-radius: 14px;
+            margin-bottom: 10px;
+            border-left: 4px solid #00b4b3;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: 0.2s;
+        }
+        .history-item .status {
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .history-item .rate-btn {
+            background: none;
+            border: 1px solid #00b4b3;
+            color: #00b4b3;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .history-item .rate-btn:hover {
+            background: #00b4b3;
+            color: #fff;
+        }
+
+        /* Вкладки (скрытие/показ) */
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Адаптив */
+        @media (max-width: 480px) {
+            body { padding: 0; }
+            .phone-mockup { border-radius: 0; box-shadow: none; }
+            .status-bar { display: none; }
+        }
+
+        /* Анимации */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .tab-content.active {
+            animation: fadeInUp 0.3s ease;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1c1e26;
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-size: 14px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            display: none;
+            z-index: 999;
+            max-width: 90%;
+            text-align: center;
+        }
+        .toast.show {
+            display: block;
+            animation: fadeInUp 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Уведомление (тост) -->
+<div id="toast" class="toast"></div>
+
+<div class="phone-mockup">
+
+    <!-- Статус-бар -->
+    <div class="status-bar">
+        <span>9:41</span>
+        <span><i class="fas fa-signal"></i> <i class="fas fa-wifi"></i> <i class="fas fa-battery-full"></i></span>
+    </div>
+
+    <!-- Шапка -->
+    <div class="app-header">
+        <div class="logo">
+            <i class="fas fa-check-circle"></i> Голос народа
+        </div>
+        <div class="actions">
+            <i class="far fa-bell" onclick="showToast('🔔 У вас 3 новых уведомления')"></i>
+            <i class="far fa-user-circle" onclick="document.querySelector('[data-tab=\'profile\']').click()"></i>
+        </div>
+    </div>
+
+    <!-- Основной контент -->
+    <div class="main-content">
+
+        <!-- Табы навигации -->
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="feed"><i class="fas fa-list-ul"></i> Лента</button>
+            <button class="tab-btn" data-tab="new"><i class="fas fa-plus-circle"></i> Наказ</button>
+            <button class="tab-btn" data-tab="deputies"><i class="fas fa-users"></i> Рейтинг</button>
+            <button class="tab-btn" data-tab="profile"><i class="fas fa-user"></i> Профиль</button>
+        </div>
+
+        <!-- ===== ВКЛАДКА 1: ЛЕНТА ===== -->
+        <div id="feed" class="tab-content active">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <h3 style="font-size:16px; color:#1c1e26;"><i class="fas fa-fire" style="color:#f97316;"></i> Народный рейтинг проблем</h3>
+                <select style="padding:6px 12px; border-radius:20px; border:1px solid #d1d5db; font-size:12px; background:#fff;">
+                    <option>Все категории</option>
+                    <option>Дороги</option>
+                    <option>ЖКХ</option>
+                    <option>Экология</option>
+                    <option>Соцзащита</option>
+                </select>
+            </div>
+
+            <!-- Карточка 1 -->
+            <div class="issue-card" data-id="1">
+                <div class="header">
+                    <span class="title">Разбитая дорога на ул. Советской</span>
+                    <span class="badge"><i class="fas fa-map-pin"></i> Центр</span>
+                </div>
+                <div class="desc">Глубокие ямы, опасность для машин и пешеходов. Требуется срочный ремонт.</div>
+                <div class="meta">
+                    <span class="votes" onclick="vote(this)">
+                        <i class="fas fa-arrow-up"></i> <span class="vote-count">147</span> голосов
+                    </span>
+                    <span class="status in-progress">В работе</span>
+                </div>
+            </div>
+
+            <!-- Карточка 2 -->
+            <div class="issue-card" data-id="2">
+                <div class="header">
+                    <span class="title">Отсутствие освещения в парке</span>
+                    <span class="badge"><i class="fas fa-map-pin"></i> Заречный</span>
+                </div>
+                <div class="desc">Вечером парк полностью темный, опасно для прогулок с детьми.</div>
+                <div class="meta">
+                    <span class="votes" onclick="vote(this)">
+                        <i class="fas fa-arrow-up"></i> <span class="vote-count">98</span> голосов
+                    </span>
+                    <span class="status done">Решено</span>
+                </div>
+            </div>
+
+            <!-- Карточка 3 -->
+            <div class="issue-card" data-id="3">
+                <div class="header">
+                    <span class="title">Свалка мусора у дома 15</span>
+                    <span class="badge"><i class="fas fa-map-pin"></i> Южный</span>
+                </div>
+                <div class="desc">Незаконная свалка у жилого дома, запах, грызуны.</div>
+                <div class="meta">
+                    <span class="votes" onclick="vote(this)">
+                        <i class="fas fa-arrow-up"></i> <span class="vote-count">63</span> голоса
+                    </span>
+                    <span class="status new">Принято</span>
+                </div>
+            </div>
+
+            <!-- Карточка 4 -->
+            <div class="issue-card" data-id="4">
+                <div class="header">
+                    <span class="title">Не работает лифт в подъезде №3</span>
+                    <span class="badge"><i class="fas fa-map-pin"></i> Северный</span>
+                </div>
+                <div class="desc">Лифт не работает уже 2 недели. Пожилым людям тяжело подниматься пешком.</div>
+                <div class="meta">
+                    <span class="votes" onclick="vote(this)">
+                        <i class="fas fa-arrow-up"></i> <span class="vote-count">42</span> голоса
+                    </span>
+                    <span class="status in-progress">В работе</span>
+                </div>
+            </div>
+
+            <div style="text-align:center; margin-top:16px; color:#00b4b3; font-size:14px; cursor:pointer; font-weight:600;" onclick="showToast('📥 Загружено еще 5 проблем')">
+                <i class="fas fa-chevron-down"></i> Загрузить еще
+            </div>
+        </div>
+
+        <!-- ===== ВКЛАДКА 2: НОВЫЙ НАКАЗ ===== -->
+        <div id="new" class="tab-content">
+            <div class="form-card">
+                <h3><i class="fas fa-pen" style="color:#00b4b3;"></i> Цифровой наказ</h3>
+                <form id="newIssueForm">
+                    <div class="form-group">
+                        <label>Описание проблемы <span style="color:#ef4444;">*</span></label>
+                        <textarea id="issueDesc" placeholder="Опишите проблему (до 500 символов)..." required maxlength="500"></textarea>
+                        <div style="text-align:right; font-size:12px; color:#6b7280; margin-top:4px;"><span id="charCount">0</span>/500</div>
+                    </div>
+                    <div class="form-group">
+                        <label>Категория</label>
+                        <select id="issueCategory">
+                            <option value="Дороги">Дороги</option>
+                            <option value="ЖКХ">ЖКХ</option>
+                            <option value="Экология">Экология</option>
+                            <option value="Социальная защита">Социальная защита</option>
+                            <option value="Другое" selected>Другое</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Фото (до 3)</label>
+                        <input type="file" accept="image/*" multiple id="issuePhotos">
+                    </div>
+                    <div class="form-group">
+                        <label>Геолокация</label>
+                        <input type="text" id="issueLocation" value="Определение..." readonly style="background:#f3f4f6;">
+                    </div>
+                    <button type="submit" class="btn-submit"><i class="fas fa-paper-plane"></i> Отправить депутату</button>
+                </form>
+                <p style="font-size:12px; color:#6b7280; margin-top:10px; text-align:center;">
+                    <i class="fas fa-shield-alt"></i> Ваш наказ будет рассмотрен в течение 3 рабочих дней
+                </p>
+            </div>
+        </div>
+
+        <!-- ===== ВКЛАДКА 3: РЕЙТИНГ ДЕПУТАТОВ ===== -->
+        <div id="deputies" class="tab-content">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <h3 style="font-size:16px; color:#1c1e26;"><i class="fas fa-star" style="color:#fbbf24;"></i> Рейтинг депутатов</h3>
+                <button style="padding:4px 12px; border-radius:20px; border:1px solid #d1d5db; background:#fff; font-size:12px; cursor:pointer;" onclick="showToast('📊 Сортировка по эффективности')">
+                    <i class="fas fa-sort"></i> Сортировка
+                </button>
+            </div>
+            <div style="font-size:13px; color:#6b7280; margin-bottom:12px; display:flex; gap:16px;">
+                <span><i class="fas fa-check-circle" style="color:#00b4b3;"></i> <span id="totalResolved">24</span> решено</span>
+                <span><i class="fas fa-clock" style="color:#f59e0b;"></i> <span id="totalInProgress">4</span> в работе</span>
+            </div>
+
+            <div class="deputy-item">
+                <div class="info">
+                    <div class="avatar">АН</div>
+                    <div>
+                        <div class="name">Алексей Нечаев</div>
+                        <div style="font-size:12px; color:#6b7280;">Решено: 24</div>
+                    </div>
+                </div>
+                <div class="rating">
+                    <i class="fas fa-star"></i> <span>4.8</span>
+                </div>
+            </div>
+
+            <div class="deputy-item">
+                <div class="info">
+                    <div class="avatar">ВД</div>
+                    <div>
+                        <div class="name">Владислав Даванков</div>
+                        <div style="font-size:12px; color:#6b7280;">Решено: 18</div>
+                    </div>
+                </div>
+                <div class="rating">
+                    <i class="fas fa-star"></i> <span>4.6</span>
+                </div>
+            </div>
+
+            <div class="deputy-item">
+                <div class="info">
+                    <div class="avatar">СА</div>
+                    <div>
+                        <div class="name">Сардана Авксентьева</div>
+                        <div style="font-size:12px; color:#6b7280;">Решено: 12</div>
+                    </div>
+                </div>
+                <div class="rating">
+                    <i class="fas fa-star"></i> <span>4.5</span>
+                </div>
+            </div>
+
+            <div class="deputy-item">
+                <div class="info">
+                    <div class="avatar">ЕГ</div>
+                    <div>
+                        <div class="name">Евгения Горбачевская</div>
+                        <div style="font-size:12px; color:#6b7280;">Решено: 9</div>
+                    </div>
+                </div>
+                <div class="rating">
+                    <i class="fas fa-star"></i> <span>4.3</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== ВКЛАДКА 4: ПРОФИЛЬ ===== -->
+        <div id="profile" class="tab-content">
+            <div class="profile-card">
+                <div class="big-avatar"><i class="fas fa-user"></i></div>
+                <h4>Иван Петров</h4>
+                <p><i class="fas fa-map-pin" style="color:#00b4b3;"></i> г. Москва, активист</p>
+                <div style="display:flex; justify-content:center; gap:30px; margin-top:12px;">
+                    <div><strong id="userIssuesCount">4</strong> <span style="color:#6b7280; font-size:12px;">наказа</span></div>
+                    <div><strong id="userResolvedCount">2</strong> <span style="color:#6b7280; font-size:12px;">решено</span></div>
+                </div>
+                <button onclick="showToast('📝 Редактирование профиля откроется в следующей версии')" style="margin-top:12px; padding:8px 20px; border-radius:20px; border:1px solid #00b4b3; background:#fff; color:#00b4b3; font-weight:600; cursor:pointer;">
+                    <i class="fas fa-edit"></i> Редактировать
+                </button>
+            </div>
+
+            <h4 style="font-size:15px; margin-bottom:10px;"><i class="fas fa-clock" style="color:#00b4b3;"></i> Мои обращения</h4>
+            <div class="history-item">
+                <div>
+                    <div style="font-weight:500;">Освещение в парке</div>
+                    <div style="font-size:12px; color:#6b7280;">от 10.06.2026</div>
+                </div>
+                <span class="status done" style="background:#d1fae5; color:#065f46; padding:4px 12px; border-radius:20px;">Решено</span>
+            </div>
+            <div class="history-item">
+                <div>
+                    <div style="font-weight:500;">Свалка у дома 15</div>
+                    <div style="font-size:12px; color:#6b7280;">от 05.06.2026</div>
+                </div>
+                <span class="status in-progress" style="background:#fef3c7; color:#b45309; padding:4px 12px; border-radius:20px;">В работе</span>
+            </div>
+            <div class="history-item">
+                <div>
+                    <div style="font-weight:500;">Лифт в подъезде №3</div>
+                    <div style="font-size:12px; color:#6b7280;">от 28.05.2026</div>
+                </div>
+                <span class="status new" style="background:#e0f2fe; color:#0369a1; padding:4px 12px; border-radius:20px;">Принято</span>
+            </div>
+            <div class="history-item">
+                <div>
+                    <div style="font-weight:500;">Шумная стройка</div>
+                    <div style="font-size:12px; color:#6b7280;">от 20.05.2026</div>
+                </div>
+                <span class="status done" style="background:#d1fae5; color:#065f46; padding:4px 12px; border-radius:20px;">Решено</span>
+            </div>
+
+            <div style="margin-top:14px; background:#eef2f6; border-radius:12px; padding:12px; text-align:center; font-size:14px; color:#4b5563;">
+                <i class="fas fa-star" style="color:#fbbf24;"></i> Оцените депутата после решения проблемы
+            </div>
+        </div>
+
+    </div><!-- /main-content -->
+</div><!-- /phone-mockup -->
+
+<!-- JavaScript для интерактивности -->
+<script>
+    // --- Переключение вкладок ---
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            this.classList.add('active');
+            document.getElementById(this.dataset.tab).classList.add('active');
+        });
+    });
+
+    // --- Система уведомлений (тост) ---
+    function showToast(message) {
+        const toast = document.getElementById('toast');
+        toast.textContent = message;
+        toast.classList.add('show');
+        clearTimeout(toast._timeout);
+        toast._timeout = setTimeout(() => {
+            toast.classList.remove('show');
+        }, 3000);
+    }
+
+    // --- Голосование за проблемы ---
+    function vote(element) {
+        if (element.classList.contains('voted')) {
+            showToast('⛔ Вы уже голосовали за эту проблему');
+            return;
+        }
+        const countSpan = element.querySelector('.vote-count');
+        let count = parseInt(countSpan.textContent);
+        count++;
+        countSpan.textContent = count;
+        element.classList.add('voted');
+        showToast('✅ Ваш голос учтен!');
+    }
+
+    // --- Счетчик символов в форме ---
+    const descField = document.getElementById('issueDesc');
+    const charCount = document.getElementById('charCount');
+    if (descField) {
+        descField.addEventListener('input', function() {
+            charCount.textContent = this.value.length;
+        });
+    }
+
+    // --- Геолокация ---
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+            function(pos) {
+                document.getElementById('issueLocation').value = 
+                    `📍 Широта: ${pos.coords.latitude.toFixed(6)}, Долгота: ${pos.coords.longitude.toFixed(6)}`;
+            },
+            function() {
+                document.getElementById('issueLocation').value = '📍 Геолокация не определена (разрешите доступ)';
+            }
+        );
+    }
+
+    // --- Отправка формы ---
+    document.getElementById('newIssueForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const desc = document.getElementById('issueDesc').value.trim();
+        if (desc.length < 10) {
+            showToast('⚠️ Опишите проблему подробнее (минимум 10 символов)');
+            return;
+        }
+        showToast('✅ Ваш наказ отправлен! Он появится в ленте после модерации.');
+        
+        // Добавляем новую карточку в ленту (имитация)
+        const feed = document.getElementById('feed');
+        const newCard = document.createElement('div');
+        newCard.className = 'issue-card';
+        newCard.dataset.id = Date.now();
+        newCard.innerHTML = `
+            <div class="header">
+                <span class="title">${desc.substring(0, 40)}${desc.length > 40 ? '...' : ''}</span>
